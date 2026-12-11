@@ -1,10 +1,38 @@
-# ramayana-forest-trials
-Codex trial to create a ramayana themed game
+![Prince Rama draws a glowing bow beside a river and forest temples. Ramayana: The Forest Trials.](docs/images/ramayana-banner.webp)
 
-## Play locally
+# Ramayana · The Forest Trials
 
-From the repository root, run `python3 -m http.server 3000 --directory dist` and open http://localhost:3000. The 3D journey uses the bundled Three.js library and WebGL. The menu also opens the original archery trials.
+Explore Panchavati as **Prince Rama** in a third-person Three.js adventure. Defend the forest from five asuras, then follow the golden rings to discover Lakshmana’s cottage, the lotus lake, and the Godavari riverbank.
 
-Walk with WASD or the arrow keys, run with Shift, and turn by dragging or pressing Q and E. Touch devices have a directional pad. Defeat five jungle asuras to complete the main milestone. Face a nearby asura and press Space or tap Loose arrow. Each takes two hits, and Rama has three hearts. Asuras glow orange before firing red arrows. Move sideways to dodge, or use a tree or the cottage for cover. An incoming hit costs one heart. Reach the three golden rings to complete the explorer’s journal.
+[**Play in your browser**](https://ramayana-forest-trials-hu7cfj.wanderingdolphin256.chatgpt.site)
 
-The setting draws on the cottage, lotus lake, Godavari River and wooded mountains described in the Valmiki Ramayana. The map layout is original to the game. [Aranya Kanda, sarga 15](https://www.valmikiramayan.net/utf8/aranya/sarga15/aranyasans15.htm)
+![Schematic map showing Rama’s starting point, the leaf cottage, the lotus lake, and the Godavari bank.](docs/images/panchavati-map.webp)
+
+## Defend Panchavati
+
+- **Face your target.** Rama’s arrows fly in the direction he’s facing. Each asura takes two hits to defeat.
+- **Watch for the orange glow.** Asuras glow before firing red arrows. Sidestep or take cover behind a tree or the cottage. A hit costs one of Rama’s three hearts.
+- **Explore after victory.** Find all three landmarks to complete the explorer’s journal. The **Archery trials** menu also opens the original illustrated game.
+
+## Controls
+
+| Action | Desktop | Touch |
+| --- | --- | --- |
+| Move and face a direction | **WASD** or arrow keys | Directional pad |
+| Look around | Drag or press **Q** / **E** | Drag |
+| Run | Hold **Shift** while moving | |
+| Shoot | **Space** or **Loose arrow** | **Loose arrow** |
+
+## Run locally
+
+From the repository root, start a static server.
+
+```sh
+python3 -m http.server 3000 --directory dist
+```
+
+Open [localhost:3000](http://localhost:3000) in a WebGL-capable browser. Three.js is bundled with the game.
+
+## The Ramayana setting
+
+Panchavati’s cottage, lotus lake, Godavari River, and wooded mountains draw on the *Valmiki Ramayana*. The map layout and encounters are original to the game. [Read Aranya Kanda, sarga 15](https://www.valmikiramayan.net/utf8/aranya/sarga15/aranyasans15.htm)
