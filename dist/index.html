@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101411"><title>Ramayana · The Forest Trials</title>
+<link rel="stylesheet" href="style.css"><script defer src="game.js"></script>
+</head><body>
+<header><div class="bar"><a class="brand" href="./" aria-label="Ramayana home"><span class="brand-mark" data-icon="bow"></span><span>Ramayana<small>THE FOREST TRIALS</small></span></a><nav aria-label="Game options"><button id="sound" aria-pressed="true"><i data-icon="sound"></i><span>Sound on</span></button><span class="divider"></span><button id="guide"><i data-icon="book"></i><span>How to play</span></button></nav></div></header>
+<main>
+<section class="intro"><div><div class="eyebrow"><span class="rule"></span>CHAPTER I <span class="tiny-diamond"></span> ARANYA KANDA</div><h1>Dandaka Forest</h1><p>Wield Rama’s bow and awaken the ancient forest beacons.</p></div><div class="trial-tag"><i data-icon="lotus"></i><span id="trial-label">Trial 1 of 3</span></div></section>
+<section class="arena" id="arena" aria-label="Forest archery game">
+<div class="scene" id="scene" aria-label="Aim at a glowing beacon and shoot">
+<div class="landscape"></div><div class="shade"></div>
+<div class="character"><div class="portrait"></div><div><span class="player">Prince Rama</span><div id="hearts" class="hearts" role="img" aria-label="3 of 3 hearts"></div></div></div>
+<div class="scene-tools"><button class="square" id="pause" aria-label="Pause game" title="Pause game (P)"><i data-icon="pause"></i></button><button class="square" id="expand" aria-label="Expand game" title="Expand game"><i data-icon="expand"></i></button></div>
+<div id="beacons"></div><div id="effects" aria-hidden="true"></div>
+<div class="scene-label"><b></b><span>ARCHERY GROUNDS</span></div>
+<div class="canvas-corner tl"></div><div class="canvas-corner tr"></div><div class="canvas-corner bl"></div><div class="canvas-corner br"></div>
+</div>
+<div class="stats"><div class="stat"><div class="stat-icon"><i data-icon="sun"></i></div><div><span class="label">SCORE</span><strong id="score">0000</strong></div></div><div class="stat"><div class="stat-icon"><i data-icon="beacon"></i></div><div><span class="label">BEACONS</span><strong id="count">0 <em>/ 5</em></strong></div></div><div class="stat"><div class="stat-icon"><i data-icon="crosshair"></i></div><div><span class="label">ACCURACY</span><strong id="accuracy">—</strong></div></div><button class="restart" id="restart"><i data-icon="restart"></i><span>Restart</span></button></div>
+</section>
+<section class="details"><article class="quest"><div class="quest-emblem"><i data-icon="flame"></i></div><div class="quest-text"><div class="eyebrow">CURRENT QUEST</div><h2 id="quest-title">Light the forest path</h2><p id="quest-description">Ignite five beacons to guide Hanuman through the woods.</p></div></article><article class="controls"><div class="eyebrow">FIELD CONTROLS</div><div class="control-row"><span><i data-icon="mouse"></i> Aim</span><span><kbd>Click</kbd> Shoot</span><span><kbd>P</kbd> Pause</span></div></article></section>
+<footer aria-hidden="true"><span></span><i data-icon="lotus"></i><span></span></footer>
+</main><div id="live" role="status" class="sr"></div>
+<dialog id="dialog"><div class="modal-inner"><i class="modal-icon" data-icon="lotus"></i><div class="eyebrow" id="modal-kicker"></div><h2 id="modal-title"></h2><div id="modal-copy"></div><div id="modal-actions"></div></div></dialog>
+</body></html>
