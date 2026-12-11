@@ -1,5 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 
+import { camps, createEncounter } from './encounter.js';
+
 const $ = id => document.getElementById(id);
 const book = $('book'), canvas = $('world'), keys = new Set();
 $('guide').onclick = () => { keys.clear(); book.showModal(); };
@@ -78,6 +80,7 @@ function explore(){
   }
   for(let i=0;i<900;i++){
     const x=(rand()-.5)*112,z=(rand()-.5)*106;
+    if(camps.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<2.6))continue;
     if(Math.abs(x-bank(z)-5)<7||pond(x,z)||Math.hypot(x+10,z+10)<6||stops.some(s=>Math.hypot(x-s.x,z-s.z)<4))continue;
     if(Math.abs(x)<7&&z<16&&z>-28||Math.abs(x)<24&&z<15&&z>-28&&rand()<.83)continue;
     tree(x,z);
@@ -128,10 +131,29 @@ function explore(){
     ring.position.set(s.x,1.45,s.z);scene.add(ring);s.ring=ring;
   }
   let yaw=0,drag=null,last=performance.now(),phase=0;
+  const result=$('result');
+  const encounter=createEncounter({scene,rama,part,allowed,heading:()=>yaw,onChange({hearts,defeated,total,message}){
+    $('vitality').textContent=hearts+' / 3 hearts';
+    $('progress').textContent='Asuras defeated · '+defeated+' / '+total;
+    if(message)$('announce').textContent=message+' '+$('progress').textContent;
+    if(hearts===0 || defeated===total){
+      const won=defeated===total;
+      $('objective').textContent=won?'Panchavati defended':'Rama has fallen';
+      $('track').textContent='';$('shoot').hidden=true;keys.clear();
+      $('resultTitle').textContent=won?'The forest is safe':'Rama has fallen';
+      $('resultText').textContent=won?'All five asuras have been defeated. Your forest journal is still open.':'You defeated '+defeated+' of '+total+' asuras. Begin again at the forest path.';
+      $('continueJourney').hidden=!won;result.showModal();
+    }
+  }});
+  $('retry').onclick=()=>location.reload();
+  $('continueJourney').onclick=()=>{result.close();canvas.focus();};
+  result.oncancel=e=>{if($('continueJourney').hidden)e.preventDefault();};
+  $('shoot').hidden=false;
+  $('shoot').onclick=()=>{if(!book.open&&!result.open){encounter.shoot();canvas.focus();}};
   function clear(){keys.clear();drag=null}
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
   const movement=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift','q','e'];
-  window.addEventListener('keydown',e=>{if(book.open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(movement.includes(k)){e.preventDefault();keys.add(k)}});
+  window.addEventListener('keydown',e=>{if(book.open||result.open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k===" " && e.target?.tagName!=="BUTTON" && e.target?.tagName!=="A"){e.preventDefault();if(!e.repeat)encounter.shoot();return;}if(movement.includes(k)){e.preventDefault();keys.add(k)}});
   window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
   for(const b of document.querySelectorAll('[data-key]')){
     b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)};
@@ -145,24 +167,24 @@ function explore(){
     return Math.abs(x)<35&&Math.abs(z)<35&&x<bank(z)-.48&&!pond(x,z)&&!(Math.abs(x+10)<2.5&&Math.abs(z+10)<2.1)&&!blocks.some(([tx,tz,r])=>(x-tx)**2+(z-tz)**2<r*r);
   }
   function updateJournal(){
-    let count=0;
+
     for(const s of stops){
       const distance=Math.hypot(rama.position.x-s.x,rama.position.z-s.z);
       if(!s.found&&distance<2.8){s.found=true;s.ring.visible=false;s.row.classList.add('found');$('announce').textContent='Discovered '+s.name+'. '+s.note;}
-      if(s.found)count++;
+
       s.caption.textContent=s.found?'Recorded · '+s.verse:Math.round(distance)+' paces away';
     }
-    $('progress').textContent=count===3?'All three landmarks recorded':'Discover the three landmarks · '+count+' / 3';
-    if(count===3)$('objective').textContent='Panchavati explored';
+    if(encounter.active())$('track').textContent=encounter.nearest();
   }
   const resize=new ResizeObserver(()=>{const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});resize.observe(canvas);
   let journalTime=0;
   renderer.setAnimationLoop(now=>{
     const dt=Math.min(.05,(now-last)/1000);last=now;
-    if(!book.open){
+    if(!book.open&&!result.open){
       yaw+=(pressed('q')-pressed('e'))*dt*1.8;
       const f=pressed('w','arrowup')-pressed('s','arrowdown'),r=pressed('d','arrowright')-pressed('a','arrowleft');
       if(f||r){
+        encounter.engage();
         const stride=(keys.has('shift')?7:4)*dt/Math.hypot(f,r),dx=(Math.cos(yaw)*r-Math.sin(yaw)*f)*stride,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*stride;
         const p=rama.position;if(allowed(p.x+dx,p.z))p.x+=dx;if(allowed(p.x,p.z+dz))p.z+=dz;
         rama.rotation.y=Math.atan2(-dx,-dz);phase+=dt*(keys.has('shift')?12:8);
@@ -170,6 +192,7 @@ function explore(){
       const swing=f||r?Math.sin(phase)*.48:0;
       legs[0].rotation.x=swing;legs[1].rotation.x=-swing;arms[0].rotation.x=-swing*.62;arms[1].rotation.x=swing*.62;
       body.position.y=Math.abs(swing)*.08;
+      if(encounter.active())encounter.step(dt);
     }
     const p=rama.position;camera.position.set(p.x+Math.sin(yaw)*5.5,3.25,p.z+Math.cos(yaw)*5.5);camera.lookAt(p.x-Math.sin(yaw)*2,1.42,p.z-Math.cos(yaw)*2);
     $('needle').style.transform='rotate('+yaw+'rad)';
