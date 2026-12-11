@@ -54,15 +54,8 @@ export function createEncounter({ scene, rama, part, allowed, heading, onChange 
     const shot=shots.find(s=>s.remaining<=0);
     if(!shot)return;
     started=true;
-    let angle=heading(),best=0.96;
-    for(const e of enemies){
-      if(!e.hp)continue;
-      const dx=e.model.position.x-rama.position.x,dz=e.model.position.z-rama.position.z;
-      const distance=Math.hypot(dx,dz);
-      const alignment=(-Math.sin(heading())*dx-Math.cos(heading())*dz)/Math.max(.01,distance);
-      if(distance<=19 && alignment>best){best=alignment;angle=Math.atan2(-dx,-dz);}
-    }
-    cooldown=.36;launch(shot,rama.position,angle,19);rama.rotation.y=angle;
+    cooldown=.36;
+    launch(shot,rama.position,rama.rotation.y,19);
   }
   function hurt(message){
     if(grace>0 || !active())return;
